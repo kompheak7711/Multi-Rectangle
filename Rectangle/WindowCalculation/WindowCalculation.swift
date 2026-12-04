@@ -292,6 +292,18 @@ class WindowCalculationFactory {
     static let thirdFifthCalculation = FifthCalculation(ordinal: 2)
     static let fourthFifthCalculation = FifthCalculation(ordinal: 3)
     static let lastFifthCalculation = FifthCalculation(ordinal: 4)
+    static let topFirstTwelfthCalculation = WideTwelfthCalculation(index: 0)
+    static let topSecondTwelfthCalculation = WideTwelfthCalculation(index: 1)
+    static let topThirdTwelfthCalculation = WideTwelfthCalculation(index: 2)
+    static let topFourthTwelfthCalculation = WideTwelfthCalculation(index: 3)
+    static let topFifthTwelfthCalculation = WideTwelfthCalculation(index: 4)
+    static let topLastTwelfthCalculation = WideTwelfthCalculation(index: 5)
+    static let bottomFirstTwelfthCalculation = WideTwelfthCalculation(index: 6)
+    static let bottomSecondTwelfthCalculation = WideTwelfthCalculation(index: 7)
+    static let bottomThirdTwelfthCalculation = WideTwelfthCalculation(index: 8)
+    static let bottomFourthTwelfthCalculation = WideTwelfthCalculation(index: 9)
+    static let bottomFifthTwelfthCalculation = WideTwelfthCalculation(index: 10)
+    static let bottomLastTwelfthCalculation = WideTwelfthCalculation(index: 11)
 
     static let calculationsByAction: [WindowAction: WindowCalculation] = [
      .leftHalf: leftHalfCalculation,
@@ -379,6 +391,18 @@ class WindowCalculationFactory {
      .thirdFifth: thirdFifthCalculation,
      .fourthFifth: fourthFifthCalculation,
      .lastFifth: lastFifthCalculation,
+     .topFirstTwelfth: topFirstTwelfthCalculation,
+     .topSecondTwelfth: topSecondTwelfthCalculation,
+     .topThirdTwelfth: topThirdTwelfthCalculation,
+     .topFourthTwelfth: topFourthTwelfthCalculation,
+     .topFifthTwelfth: topFifthTwelfthCalculation,
+     .topLastTwelfth: topLastTwelfthCalculation,
+     .bottomFirstTwelfth: bottomFirstTwelfthCalculation,
+     .bottomSecondTwelfth: bottomSecondTwelfthCalculation,
+     .bottomThirdTwelfth: bottomThirdTwelfthCalculation,
+     .bottomFourthTwelfth: bottomFourthTwelfthCalculation,
+     .bottomFifthTwelfth: bottomFifthTwelfthCalculation,
+     .bottomLastTwelfth: bottomLastTwelfthCalculation,
      .halveHeightUp: halfOrDoubleDimensionCalculation,
      .halveHeightDown: halfOrDoubleDimensionCalculation,
      .halveWidthLeft: halfOrDoubleDimensionCalculation,
