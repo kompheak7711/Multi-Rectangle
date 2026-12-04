@@ -313,6 +313,10 @@ class ShortcutsViewController: NSViewController {
             ShortcutCategory(actions: [.firstFifth, .secondFifth, .thirdFifth, .fourthFifth, .lastFifth]),
             ShortcutCategory(actions: [.firstVerticalSixth, .secondVerticalSixth, .thirdVerticalSixth, .fourthVerticalSixth, .fifthVerticalSixth, .lastVerticalSixth]),
             ShortcutCategory(actions: [
+                .topFirstTwelfth, .topSecondTwelfth, .topThirdTwelfth, .topFourthTwelfth, .topFifthTwelfth, .topLastTwelfth,
+                .bottomFirstTwelfth, .bottomSecondTwelfth, .bottomThirdTwelfth, .bottomFourthTwelfth, .bottomFifthTwelfth, .bottomLastTwelfth
+            ]),
+            ShortcutCategory(actions: [
                 .topLeftSixth, .topCenterSixth, .topRightSixth, .bottomLeftSixth, .bottomCenterSixth, .bottomRightSixth
             ]),
             ShortcutCategory(actions: [.moveLeft, .moveRight, .moveUp, .moveDown])

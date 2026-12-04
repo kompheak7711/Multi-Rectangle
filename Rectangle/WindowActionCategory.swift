@@ -4,7 +4,7 @@ import Foundation
 
 enum WindowActionCategory {
 
-    case halves, corners, thirds, max, size, display, move, other, sixths, fourths, fifths, fullHeightSixths, eighths, ninths, twelfths, sixteenths, tiling
+    case halves, corners, thirds, max, size, display, move, other, sixths, fourths, fifths, sixthsVertical, twelfthsWide, eighths, ninths, twelfths, sixteenths, tiling
 
     var menuOrder: Int {
         switch self {
@@ -13,13 +13,14 @@ enum WindowActionCategory {
         case .thirds: return 2
         case .fourths: return 3
         case .fifths: return 4
-        case .fullHeightSixths: return 5
-        case .sixths: return 6
-        case .eighths: return 7
-        case .ninths: return 8
-        case .twelfths: return 9
-        case .sixteenths: return 10
-        case .tiling: return 11
+        case .sixthsVertical: return 5
+        case .twelfthsWide: return 6
+        case .sixths: return 7
+        case .eighths: return 8
+        case .ninths: return 9
+        case .twelfths: return 10
+        case .sixteenths: return 11
+        case .tiling: return 12
         default: return 99
         }
     }
@@ -46,8 +47,10 @@ enum WindowActionCategory {
             return NSLocalizedString("Fourths", tableName: "Main", value: "", comment: "")
         case .fifths:
             return NSLocalizedString("Fifths", tableName: "Main", value: "Fifths", comment: "")
-        case .fullHeightSixths:
-            return NSLocalizedString("Full-Height Sixths", tableName: "Main", value: "Full-Height Sixths", comment: "")
+        case .sixthsVertical:
+            return NSLocalizedString("Sixths Vertical", tableName: "Main", value: "Sixths Vertical", comment: "")
+        case .twelfthsWide:
+            return NSLocalizedString("Twelfths Wide", tableName: "Main", value: "Twelfths Wide", comment: "")
         case .sixths:
             return NSLocalizedString("Sixths", tableName: "Main", value: "", comment: "")
         case .eighths:

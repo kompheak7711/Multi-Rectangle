@@ -722,21 +722,22 @@ class VerticalSixthActionTests: XCTestCase {
         }
     }
 
-    func testVerticalSixthActionsAppearInMenuAsFullHeightSixthsGroup() {
+    func testVerticalSixthActionsAppearInMenuAsSixthsVerticalGroup() {
         XCTAssertTrue(actions.allSatisfy { WindowAction.active.contains($0) })
         XCTAssertTrue(actions.allSatisfy { !$0.excludedFromMenu })
-        XCTAssertTrue(actions.allSatisfy { $0.category == .fullHeightSixths })
+        XCTAssertTrue(actions.allSatisfy { $0.category == .sixthsVertical })
         XCTAssertTrue(actions.allSatisfy { !$0.isDragSnappable })
         XCTAssertEqual(actions.filter(\.firstInGroup), [.firstVerticalSixth])
-        XCTAssertEqual(WindowActionCategory.fullHeightSixths.displayName, "Full-Height Sixths")
+        XCTAssertEqual(WindowActionCategory.sixthsVertical.displayName, "Sixths Vertical")
 
-        // Menu order: Fourths, Fifths, Full-Height Sixths, then the 3x2 grid Sixths
-        XCTAssertEqual(WindowActionCategory.fullHeightSixths.menuOrder, WindowActionCategory.fifths.menuOrder + 1)
-        XCTAssertEqual(WindowActionCategory.sixths.menuOrder, WindowActionCategory.fullHeightSixths.menuOrder + 1)
+        // Menu order: Fourths, Fifths, Sixths Vertical, Twelfths Wide, then the 3x2 grid Sixths
+        XCTAssertEqual(WindowActionCategory.sixthsVertical.menuOrder, WindowActionCategory.fifths.menuOrder + 1)
+        XCTAssertEqual(WindowActionCategory.twelfthsWide.menuOrder, WindowActionCategory.sixthsVertical.menuOrder + 1)
+        XCTAssertEqual(WindowActionCategory.sixths.menuOrder, WindowActionCategory.twelfthsWide.menuOrder + 1)
 
         let activeIndex = { (action: WindowAction) in WindowAction.active.firstIndex(of: action)! }
         XCTAssertEqual(activeIndex(.firstVerticalSixth), activeIndex(.lastFifth) + 1)
-        XCTAssertEqual(activeIndex(.lastVerticalSixth), activeIndex(.topLeftSixth) - 1)
+        XCTAssertEqual(activeIndex(.lastVerticalSixth), activeIndex(.topFirstTwelfth) - 1)
         XCTAssertEqual(actions.map(activeIndex), Array(activeIndex(.firstVerticalSixth)...activeIndex(.lastVerticalSixth)))
     }
 
@@ -2397,6 +2398,157 @@ class DefaultsExportTests: XCTestCase {
     func testIgnoreMenuBarInExportArray() {
         let keys = Defaults.array.map { $0.key }
         XCTAssertTrue(keys.contains("ignoreMenuBar"), "ignoreMenuBar missing from Defaults.array")
+    }
+}
+
+class WideTwelfthActionTests: XCTestCase {
+
+    private let actions: [WindowAction] = [
+        .topFirstTwelfth, .topSecondTwelfth, .topThirdTwelfth, .topFourthTwelfth, .topFifthTwelfth, .topLastTwelfth,
+        .bottomFirstTwelfth, .bottomSecondTwelfth, .bottomThirdTwelfth, .bottomFourthTwelfth, .bottomFifthTwelfth, .bottomLastTwelfth
+    ]
+
+    func testWideTwelfthActionsUseAvailableStableIdentifiers() {
+        XCTAssertEqual(WindowAction.lastFifth.rawValue, 151)
+        XCTAssertEqual(actions.map(\.rawValue), Array(152...163))
+        XCTAssertEqual(actions.map(\.name), [
+            "topFirstTwelfth", "topSecondTwelfth", "topThirdTwelfth", "topFourthTwelfth", "topFifthTwelfth", "topLastTwelfth",
+            "bottomFirstTwelfth", "bottomSecondTwelfth", "bottomThirdTwelfth", "bottomFourthTwelfth", "bottomFifthTwelfth", "bottomLastTwelfth"
+        ])
+        XCTAssertEqual(actions.compactMap(\.displayName), [
+            "Top First Twelfth", "Top Second Twelfth", "Top Third Twelfth", "Top Fourth Twelfth", "Top Fifth Twelfth", "Top Last Twelfth",
+            "Bottom First Twelfth", "Bottom Second Twelfth", "Bottom Third Twelfth", "Bottom Fourth Twelfth", "Bottom Fifth Twelfth", "Bottom Last Twelfth"
+        ])
+    }
+
+    func testWideTwelfthsTileLandscapeIntoSixTopAndSixBottom() {
+        let visibleFrame = CGRect(x: 0, y: 40, width: 3000, height: 1000)
+        let top = (0..<6).map { CGRect(x: CGFloat($0 * 500), y: 540, width: 500, height: 500) }
+        let bottom = (0..<6).map { CGRect(x: CGFloat($0 * 500), y: 40, width: 500, height: 500) }
+        XCTAssertEqual(actions.map { calculate($0, visibleFrame: visibleFrame).rect }, top + bottom)
+    }
+
+    func testWideTwelfthsMatchSixthsVerticalColumns() {
+        let visibleFrame = CGRect(x: 20, y: 40, width: 5120, height: 1415)
+        let sixths: [WindowAction] = [
+            .firstVerticalSixth, .secondVerticalSixth, .thirdVerticalSixth, .fourthVerticalSixth, .fifthVerticalSixth, .lastVerticalSixth
+        ]
+        for (index, sixth) in sixths.enumerated() {
+            let column = calculate(sixth, visibleFrame: visibleFrame).rect
+            let top = calculate(actions[index], visibleFrame: visibleFrame).rect
+            let bottom = calculate(actions[index + 6], visibleFrame: visibleFrame).rect
+            XCTAssertEqual(top.minX, column.minX)
+            XCTAssertEqual(top.width, column.width)
+            XCTAssertEqual(bottom.minX, column.minX)
+            XCTAssertEqual(bottom.width, column.width)
+            XCTAssertEqual(top.maxY, visibleFrame.maxY)
+            XCTAssertEqual(bottom.minY, visibleFrame.minY)
+            XCTAssertEqual(bottom.maxY, top.minY)
+        }
+    }
+
+    func testWideTwelfthsRotateIntoTwoColumnsOfSixOnPortraitDisplays() {
+        let visibleFrame = CGRect(x: 0, y: 40, width: 1000, height: 3000)
+        let expected = (0..<12).map { index -> CGRect in
+            let column = index / 6, row = index % 6
+            return CGRect(x: CGFloat(column * 500), y: CGFloat(40 + 3000 - (row + 1) * 500), width: 500, height: 500)
+        }
+        XCTAssertEqual(actions.map { calculate($0, visibleFrame: visibleFrame).rect }, expected)
+    }
+
+    func testTopFirstTwelfthCyclesForwardThroughBothRowsAndWraps() {
+        withSubsequentExecutionMode(.resize) {
+            let visibleFrame = CGRect(x: 20, y: 40, width: 600, height: 400)
+            let results = repeatedResults(for: .topFirstTwelfth, count: 13, visibleFrame: visibleFrame)
+            XCTAssertEqual(results.map { $0.rect.minX }, [20, 120, 220, 320, 420, 520, 20, 120, 220, 320, 420, 520, 20])
+            XCTAssertEqual(results.map { $0.rect.minY }, [240, 240, 240, 240, 240, 240, 40, 40, 40, 40, 40, 40, 240])
+        }
+    }
+
+    func testBottomLastTwelfthCyclesBackwardAndWraps() {
+        withSubsequentExecutionMode(.resize) {
+            let visibleFrame = CGRect(x: 20, y: 40, width: 600, height: 400)
+            let results = repeatedResults(for: .bottomLastTwelfth, count: 8, visibleFrame: visibleFrame)
+            XCTAssertEqual(results.map { $0.rect.minX }, [520, 420, 320, 220, 120, 20, 520, 420])
+            XCTAssertEqual(results.map { $0.rect.minY }, [40, 40, 40, 40, 40, 40, 240, 240])
+        }
+    }
+
+    func testOtherWideTwelfthsStayPutWhenRepeated() {
+        withSubsequentExecutionMode(.resize) {
+            let visibleFrame = CGRect(x: 20, y: 40, width: 600, height: 400)
+            XCTAssertEqual(repeatedResults(for: .topThirdTwelfth, count: 3, visibleFrame: visibleFrame).map { $0.rect.origin },
+                           Array(repeating: CGPoint(x: 220, y: 240), count: 3))
+            XCTAssertEqual(repeatedResults(for: .bottomFirstTwelfth, count: 3, visibleFrame: visibleFrame).map { $0.rect.origin },
+                           Array(repeating: CGPoint(x: 20, y: 40), count: 3))
+        }
+    }
+
+    func testWideTwelfthResultingSubActionsProvideGapEdges() {
+        let landscape = CGRect(x: 20, y: 40, width: 3000, height: 1000)
+        let portrait = CGRect(x: 20, y: 40, width: 1000, height: 3000)
+        let landscapeEdges: [Edge] = [
+            [.right, .bottom], [.left, .right, .bottom], [.left, .right, .bottom], [.left, .right, .bottom], [.left, .right, .bottom], [.left, .bottom],
+            [.right, .top], [.left, .right, .top], [.left, .right, .top], [.left, .right, .top], [.left, .right, .top], [.left, .top]
+        ]
+        let portraitEdges: [Edge] = [
+            [.right, .bottom], [.right, .top, .bottom], [.right, .top, .bottom], [.right, .top, .bottom], [.right, .top, .bottom], [.right, .top],
+            [.left, .bottom], [.left, .top, .bottom], [.left, .top, .bottom], [.left, .top, .bottom], [.left, .top, .bottom], [.left, .top]
+        ]
+
+        for (index, action) in actions.enumerated() {
+            XCTAssertEqual(calculate(action, visibleFrame: landscape).subAction?.gapSharedEdge, landscapeEdges[index])
+            XCTAssertEqual(calculate(action, visibleFrame: portrait).subAction?.gapSharedEdge, portraitEdges[index])
+            XCTAssertEqual(action.gapsApplicable, .both)
+        }
+    }
+
+    func testWideTwelfthsAppearInMenuRightAfterSixthsVertical() {
+        XCTAssertTrue(actions.allSatisfy { WindowAction.active.contains($0) })
+        XCTAssertTrue(actions.allSatisfy { !$0.excludedFromMenu })
+        XCTAssertTrue(actions.allSatisfy { $0.category == .twelfthsWide })
+        XCTAssertTrue(actions.allSatisfy { !$0.isDragSnappable })
+        XCTAssertEqual(actions.filter(\.firstInGroup), [.topFirstTwelfth])
+        XCTAssertEqual(WindowActionCategory.twelfthsWide.displayName, "Twelfths Wide")
+
+        let activeIndex = { (action: WindowAction) in WindowAction.active.firstIndex(of: action)! }
+        XCTAssertEqual(activeIndex(.topFirstTwelfth), activeIndex(.lastVerticalSixth) + 1)
+        XCTAssertEqual(actions.map(activeIndex), Array(activeIndex(.topFirstTwelfth)...activeIndex(.bottomLastTwelfth)))
+        XCTAssertEqual(activeIndex(.bottomLastTwelfth), activeIndex(.topLeftSixth) - 1)
+    }
+
+    func testGridTwelfthsKeepTheirOwnTwelfthsGroup() {
+        XCTAssertEqual(WindowAction.topLeftTwelfth.category, .twelfths)
+        XCTAssertEqual(WindowActionCategory.twelfths.displayName, "Twelfths")
+    }
+
+    private func calculate(_ action: WindowAction,
+                           visibleFrame: CGRect,
+                           lastAction: RectangleAction? = nil) -> RectResult {
+        WindowCalculationFactory.calculationsByAction[action]!.calculateRect(
+            RectCalculationParameters(window: Window(id: 1, rect: visibleFrame),
+                                      visibleFrameOfScreen: visibleFrame,
+                                      action: action,
+                                      lastAction: lastAction)
+        )
+    }
+
+    private func repeatedResults(for action: WindowAction,
+                                 count: Int,
+                                 visibleFrame: CGRect) -> [RectResult] {
+        var lastAction: RectangleAction?
+        return (0..<count).map { _ in
+            let result = calculate(action, visibleFrame: visibleFrame, lastAction: lastAction)
+            lastAction = RectangleAction(action: action, subAction: result.subAction, rect: result.rect)
+            return result
+        }
+    }
+
+    private func withSubsequentExecutionMode(_ mode: SubsequentExecutionMode, _ body: () -> Void) {
+        let saved = Defaults.subsequentExecutionMode.value
+        defer { Defaults.subsequentExecutionMode.value = saved }
+        Defaults.subsequentExecutionMode.value = mode
+        body()
     }
 }
 

@@ -19,7 +19,8 @@ The preferences window is purposefully slim, but there's a lot that can be modif
 - [Add extra "ninths" sizing commands](#add-extra-ninths-sizing-commands)
 - [Add extra "eighths" sizing commands](#add-extra-eighths-sizing-commands)
 - [Add extra "full-height eighths" sizing commands](#add-extra-full-height-eighths-sizing-commands)
-- [Add "full-height sixths" sizing commands](#add-full-height-sixths-sizing-commands)
+- [Add "sixths vertical" sizing commands](#add-sixths-vertical-sizing-commands)
+- [Add "twelfths wide" sizing commands](#add-twelfths-wide-sizing-commands)
 - [Add additional "thirds" sizing commands](#add-additional-thirds-sizing-commands)
 - [Add doubling/halving window sizing commands](#add-doublinghalving-window-sizing-commands)
 - [Add additional tiling and cascading commands](#add-additional-tiling-and-cascading-commands)
@@ -278,9 +279,9 @@ defaults write com.kompheak.MultiRectangle firstVerticalEighth -dict-add keyCode
 
 Repeating `firstVerticalEighth` cycles forward through all 8 positions. Repeating `lastVerticalEighth` cycles through them in reverse when repeated-command behavior is enabled.
 
-## Add "full-height sixths" sizing commands
+## Add "sixths vertical" sizing commands
 
-These commands divide a landscape display into 6 full-height vertical columns. On a portrait display, they automatically rotate into 6 horizontal rows. They are available in the status bar menu under "Full-Height Sixths" and can be configured in the Shortcuts settings (in the Full-Height Sixths section, right after Fifths), or via CLI. No default shortcuts are assigned. The 3x2 grid sixths stay in their own "Sixths" group.
+These commands divide a landscape display into 6 full-height vertical columns. On a portrait display, they automatically rotate into 6 horizontal rows. They are available in the status bar menu under "Sixths Vertical" and can be configured in the Shortcuts settings (in the Sixths Vertical section, right after Fifths), or via CLI. No default shortcuts are assigned. The 3x2 grid sixths stay in their own "Sixths" group.
 
 The key codes are:
 
@@ -298,6 +299,33 @@ defaults write com.kompheak.MultiRectangle firstVerticalSixth -dict-add keyCode 
 ```
 
 Repeating `firstVerticalSixth` cycles forward through all 6 positions. Repeating `lastVerticalSixth` cycles through them in reverse when repeated-command behavior is enabled.
+
+## Add "twelfths wide" sizing commands
+
+These commands divide a landscape display into 12 cells: 6 columns across and 2 rows, so six cells on top and six on the bottom. Each cell is as wide as one "Sixths Vertical" column and half the screen tall. On a portrait display, they rotate into 2 columns of 6 rows. They are available in the status bar menu under "Twelfths Wide" and can be configured in the Shortcuts settings (in the Twelfths Wide section, right after Sixths Vertical), or via CLI. No default shortcuts are assigned. The 4x3 grid twelfths stay in their own "Twelfths" group.
+
+The key codes are:
+
+* topFirstTwelfth
+* topSecondTwelfth
+* topThirdTwelfth
+* topFourthTwelfth
+* topFifthTwelfth
+* topLastTwelfth
+* bottomFirstTwelfth
+* bottomSecondTwelfth
+* bottomThirdTwelfth
+* bottomFourthTwelfth
+* bottomFifthTwelfth
+* bottomLastTwelfth
+
+For example, the command for setting the top first twelfth shortcut to `ctrl opt shift 1` would be:
+
+```bash
+defaults write com.kompheak.MultiRectangle topFirstTwelfth -dict-add keyCode -float 18 modifierFlags -float 917504
+```
+
+Repeating `topFirstTwelfth` cycles forward through all 12 positions, the top row left to right and then the bottom row. Repeating `bottomLastTwelfth` cycles through them in reverse when repeated-command behavior is enabled. The other ten stay put when repeated.
 
 ## Add "fifths" sizing commands
 

@@ -9622,17 +9622,6 @@
         }
       }
     },
-    "Full-Height Sixths" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full-Height Sixths"
-          }
-        }
-      }
-    },
     "GB9-OM-e27.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Bold\"; ObjectID = \"GB9-OM-e27\";",
       "extractionState" : "manual",
@@ -20069,6 +20058,17 @@
         }
       }
     },
+    "Sixths Vertical" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sixths Vertical"
+          }
+        }
+      }
+    },
     "Size" : {
       "localizations" : {
         "ar" : {
@@ -21759,6 +21759,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "十二等分"
+          }
+        }
+      }
+    },
+    "Twelfths Wide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twelfths Wide"
           }
         }
       }
