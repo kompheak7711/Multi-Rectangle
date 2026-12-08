@@ -1,0 +1,94 @@
+name: Windows
+
+# Builds Multi Rectangle for Windows: MultiRectangle-Setup.exe (installer) and
+# MultiRectangle.exe (runs without installing). Every run keeps both under
+# "Artifacts" on the run's page. Pushes to the main branch also publish them
+# as the "windows-latest" release, so the download links never change.
+
+on:
+  push:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Run tests
+        run: dotnet test windows/Tests/Tests.csproj
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    env:
+      VERSION: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build the app
+        run: dotnet build windows/MultiRectangle/MultiRectangle.csproj -c Release -p:Version=${{ env.VERSION }}
+
+      - name: Find or install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          }
+          "ISCC=$($iscc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build the installer
+        shell: pwsh
+        working-directory: windows/installer
+        run: |
+          & $env:ISCC "/DAppVersion=$env:VERSION" "/DSourceExe=..\MultiRectangle\bin\Release\MultiRectangle.exe" MultiRectangle.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item windows/installer/output/MultiRectangle-Setup.exe dist/
+          Copy-Item windows/MultiRectangle/bin/Release/MultiRectangle.exe dist/
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MultiRectangle-Windows
+          path: dist/
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MultiRectangle-Windows
+          path: dist
+      - name: Publish the windows-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete windows-latest --cleanup-tag --yes || true
+          gh release create windows-latest dist/MultiRectangle-Setup.exe dist/MultiRectangle.exe \
+            --target "$GITHUB_SHA" \
+            --title "Multi Rectangle for Windows (build ${{ github.run_number }})" \
+            --latest=false \
+            --notes "Download **MultiRectangle-Setup.exe** and open it. Instructions: https://github.com/${{ github.repository }}/tree/${{ github.ref_name }}/windows#readme"
