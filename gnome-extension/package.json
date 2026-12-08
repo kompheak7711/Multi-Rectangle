@@ -1,0 +1,9 @@
+{
+  "name": "multi-rectangle-gnome",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "schema": "node tools/gen-schema.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

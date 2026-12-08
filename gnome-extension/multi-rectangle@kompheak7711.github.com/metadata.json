@@ -1,0 +1,9 @@
+{
+  "uuid": "multi-rectangle@kompheak7711.github.com",
+  "name": "Multi Rectangle",
+  "description": "Rectangle-style window snapping with keyboard shortcuts: halves, thirds, fourths, fifths, sixths, full-height sixths and wide twelfths. Made for super-ultrawide screens like 5120x1440.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "settings-schema": "org.gnome.shell.extensions.multi-rectangle",
+  "url": "https://github.com/kompheak7711/multi-rectangle",
+  "version": 1
+}
