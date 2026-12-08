@@ -5,6 +5,8 @@ English | [简体中文](README.zh-Hans.md)
 Rectangle is a window management app for macOS based on Spectacle.
 
 > **On Ubuntu?** The [`gnome-extension`](gnome-extension/README.md) folder has Multi Rectangle for the GNOME desktop, with the same layouts (including Fifths and Sixths Vertical) and keyboard shortcuts.
+>
+> **On Windows?** The [`windows`](windows/README.md) folder has Multi Rectangle for Windows 10 and 11, a small tray app with the same layouts and shortcuts. [Download the installer](https://github.com/kompheak7711/multi-rectangle/releases/download/windows-latest/MultiRectangle-Setup.exe).
 
 <img width="612" height="810" alt="image" src="https://github.com/user-attachments/assets/c088d1e2-3661-4041-ac30-95da89ac4a41" />
 
